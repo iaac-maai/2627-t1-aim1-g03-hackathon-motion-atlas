@@ -8,8 +8,6 @@
 
 *History: the team's shared list of saved analyses, which stores scores and times but never video or keypoints.*
 
-![Model tab, motion track panel: a 3D plot of joint trails over a 1.92-second reference window, with the tracked input in blue and the autoencoder's reconstruction in orange; the left wrist is selected, and the window MSE of 0.083 is within the cutoff.](docs/images/app/model-tab-motion-track.jpg)
-
 *Model tab: tracked input (blue) against the autoencoder's reconstruction (orange) for one reference window, captured before the tab switched to the deployed run's data (see [evidence notes](#evidence-notes)).*
 
 ![Animated Model tab demo: the motion track panel plays the 48 frames of a typical reference window as a 3D skeleton, with the tracked input in blue and the autoencoder's reconstruction in orange. The left wrist is selected and tethered to its reconstruction; window MSE 0.083, within the cutoff.](docs/images/app/model-tab-demo.gif)
