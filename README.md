@@ -4,10 +4,13 @@
 
 *A real result from the deployed keypoint model (threshold 0.6588) on an 8-second demo clip recorded by the team, shown with the consent of the person filmed. The app ran locally on the same model files that are published to Hugging Face. The video is paused at 0:03, inside the first flagged window. Video and result panels are crops of one screenshot, placed side by side. The score shows movement deviation only, not fatigue or safety.*
 
-| History | Model tab |
-|---|---|
-| <img src="docs/images/app/history.png" alt="History list with three saved video analyses from 27 Nov 2026: 8.2 s with 0 of 4 windows flagged, 8.0 s with 3 of 4 flagged (75%), and 13.8 s with 7 of 7 flagged (100%). Each row has a Delete button." width="420"> | <img src="docs/images/app/model-tab-motion-track.jpg" alt="Model tab, motion track panel: a 3D plot of joint trails over a 1.92-second reference window, with the tracked input in blue and the autoencoder's reconstruction in orange; the left wrist is selected, and the window MSE of 0.083 is within the cutoff." width="420"> |
-| Saved summaries of three demo-clip analyses. Only scores and times are stored, never video or keypoints. | Input (blue) against reconstruction (orange) for one reference window. **Note:** this tab's built-in data comes from an earlier training run, not the deployed weights. See [evidence notes](#evidence-notes). |
+![History list with three saved video analyses from 27 Nov 2026: 8.2 s with 0 of 4 windows flagged, 8.0 s with 3 of 4 flagged (75%), and 13.8 s with 7 of 7 flagged (100%). Each row has a Delete button.](docs/images/app/history.png)
+
+*History: the team's shared list of saved analyses, which stores scores and times but never video or keypoints.*
+
+![Model tab, motion track panel: a 3D plot of joint trails over a 1.92-second reference window, with the tracked input in blue and the autoencoder's reconstruction in orange; the left wrist is selected, and the window MSE of 0.083 is within the cutoff.](docs/images/app/model-tab-motion-track.jpg)
+
+*Model tab: tracked input (blue) against the autoencoder's reconstruction (orange) for one reference window, captured before the tab switched to the deployed run's data (see [evidence notes](#evidence-notes)).*
 
 **Project:** AI Methods I hackathon, Group 3 (IAAC, MaAI 2026/27)
 **Dataset:** [VTT-ConIoT](https://doi.org/10.5281/zenodo.4683703): 13 construction workers, 16 activities, wearable IMU and video pose keypoints
@@ -120,9 +123,10 @@ The **Model** tab in the app shows interactive 3D views: input against reconstru
 | `01_autoencoder/imu_training/` | Day 1 IMU training scripts (dependencies in `01_autoencoder/requirements-train.txt`) |
 | `02_model_server/` | FastAPI + Gradio scoring service, Render blueprint, tests ([README](02_model_server/README.md)) |
 | `03_app/` | Motion Atlas web app: React (Vite), Cloudflare Worker, D1 migrations, tests ([README](03_app/README.md)) |
-| `04_final/diagrams/` | Final presentation diagrams, editable SVG + PNG ([README](04_final/diagrams/README.md)) |
+| `04_final/` | Final submission: use case, live URLs, diagrams, reflection and limitations ([README](04_final/README.md)), proofs and presentation |
+| `04_final/diagrams/` | Final presentation diagrams, editable SVG + PNG, with their visual language and code checks ([README](04_final/diagrams/README.md)) |
 | `docs/images/` | Screenshots and figures used in this README |
-| `hf_upload/` | The `config.json` files (`imu/`, `keypoint/`) published to Hugging Face with each model; the model binaries are not in Git |
+| `01_autoencoder/hf_upload/` | The `config.json` files (`imu/`, `keypoint/`) published to Hugging Face with each model; the model binaries are not in Git |
 | `data/` | Local dataset files; not in Git |
 
 ## Running it locally

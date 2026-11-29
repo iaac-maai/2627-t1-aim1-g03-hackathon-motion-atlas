@@ -37,7 +37,7 @@ def test_local_configs_have_threshold(folder):
 
 
 def test_hf_upload_keypoint_config_matches_canonical():
-    canonical, upload = REPO / "01_autoencoder/models/keypoint/config.json", REPO / "hf_upload/keypoint/config.json"
+    canonical, upload = REPO / "01_autoencoder/models/keypoint/config.json", REPO / "01_autoencoder/hf_upload/keypoint/config.json"
     if not (canonical.is_file() and upload.is_file()):
         pytest.skip("configs not available")
     assert json.loads(canonical.read_text()) == json.loads(upload.read_text())
