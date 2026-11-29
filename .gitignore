@@ -55,5 +55,12 @@ File conversions/output_images/
 keypoints_out/
 clip_scores.csv
 
-# Course example images for the Fashion-MNIST demo in model_app/
-model_app/examples/
+# Local-only folders kept out of GitHub: the course example server and the Day 1 slides
+/model_app/
+/slides/
+
+# Old root locations, now under 01_autoencoder/ (models/, reports/, imu_training/, requirements-train.txt)
+/models/
+/reports/
+/src/
+/requirements-train.txt

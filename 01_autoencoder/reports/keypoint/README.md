@@ -4,7 +4,7 @@ This folder holds evidence from **two** training runs. Only one of them is deplo
 
 ## Deployed model (use these)
 
-The deployed model is `models/keypoint/model.onnx` (SHA-256 `67fc9551…`), with the live threshold 0.6588 from `models/keypoint/config.json`.
+The deployed model is `01_autoencoder/models/keypoint/model.onnx` (SHA-256 `67fc9551…`), with the live threshold 0.6588 from `01_autoencoder/models/keypoint/config.json`.
 
 | File | Contents |
 |---|---|

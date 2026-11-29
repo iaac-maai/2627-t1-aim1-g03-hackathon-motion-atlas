@@ -69,7 +69,7 @@ def match(multi, ref):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", default=str(HERE.parent / "prototype_out" / "multipose_eval"))
-    ap.add_argument("--model-dir", default=str(REPO / "models" / "keypoint"))
+    ap.add_argument("--model-dir", default=str(REPO / "01_autoencoder" / "models" / "keypoint"))
     args = ap.parse_args()
     cfg = json.loads((Path(args.model_dir) / "config.json").read_text(encoding="utf-8"))
     sc = np.load(Path(args.model_dir) / "scaler.npz")

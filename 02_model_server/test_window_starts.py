@@ -1,6 +1,6 @@
 """Keypoint windows must report their original start frame/time, even when earlier windows are dropped.
 
-Runs the real FastAPI app with the local model files (models/keypoint/, models/anomaly/).
+Runs the real FastAPI app with the local model files (01_autoencoder/models/keypoint/, 01_autoencoder/models/anomaly/).
     python -m pytest 02_model_server/test_window_starts.py -q
 """
 import os
@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))
 os.environ.pop("HF_KEYPOINT_REPO", None)
 os.environ.pop("HF_IMU_REPO", None)
 
-if not all((REPO / "models" / "keypoint" / f).is_file() for f in ("model.onnx", "scaler.npz", "config.json")):
+if not all((REPO / "01_autoencoder" / "models" / "keypoint" / f).is_file() for f in ("model.onnx", "scaler.npz", "config.json")):
     pytest.skip("local keypoint model files are not available", allow_module_level=True)
 
 from fastapi.testclient import TestClient  # noqa: E402

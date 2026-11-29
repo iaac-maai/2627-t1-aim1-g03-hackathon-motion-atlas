@@ -2,7 +2,7 @@
 """Compare keypoint extractors on the same clips: contract checks, agreement, and model scores.
 
 Scoring and preprocessing reuse 02_model_server/keypoint_utils.py and the local keypoint model
-(models/keypoint/), i.e. the same steps as Render's /predict/keypoints. YOLO is a comparison
+(01_autoencoder/models/keypoint/), i.e. the same steps as Render's /predict/keypoints. YOLO is a comparison
 point, not ground truth: the training data's pose detector is unknown.
 
 Usage (from the repo root)
@@ -110,7 +110,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--frames", required=True, help="frames dir (for manifests)")
     ap.add_argument("--out", default=str(REPO / "03_app" / "prototype_out"))
-    ap.add_argument("--model-dir", default=str(REPO / "models" / "keypoint"))
+    ap.add_argument("--model-dir", default=str(REPO / "01_autoencoder" / "models" / "keypoint"))
     ap.add_argument("--exclude", nargs="*", default=[], help="skip clips whose name contains any of these")
     ap.add_argument("--tag", default="", help="suffix for the report file names")
     args = ap.parse_args(argv)
