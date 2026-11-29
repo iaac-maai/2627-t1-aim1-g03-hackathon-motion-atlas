@@ -12,6 +12,10 @@
 
 *Model tab: tracked input (blue) against the autoencoder's reconstruction (orange) for one reference window, captured before the tab switched to the deployed run's data (see [evidence notes](#evidence-notes)).*
 
+![Animated Model tab demo: the motion track panel plays the 48 frames of a typical reference window as a 3D skeleton, with the tracked input in blue and the autoencoder's reconstruction in orange. The left wrist is selected and tethered to its reconstruction; window MSE 0.083, within the cutoff.](docs/images/app/model-tab-demo.gif)
+
+*Model tab demo: the input-versus-reconstruction animation playing in the Model tab.*
+
 **Project:** AI Methods I hackathon, Group 3 (IAAC, MaAI 2026/27)
 **Dataset:** [VTT-ConIoT](https://doi.org/10.5281/zenodo.4683703): 13 construction workers, 16 activities, wearable IMU and video pose keypoints
 
