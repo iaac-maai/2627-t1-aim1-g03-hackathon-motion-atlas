@@ -13,7 +13,7 @@ python -m uvicorn app:app --app-dir 02_model_server --reload --host 127.0.0.1 --
 
 Open the interface at `http://127.0.0.1:8000/`. FastAPI docs are at `http://127.0.0.1:8000/docs`, and health is at `http://127.0.0.1:8000/health`.
 
-For local development, the loader uses `models/anomaly/` for IMU and `models/keypoint/` for keypoints when each directory contains `model.onnx`, `scaler.npz`, and `config.json`. Model files are not committed. Alternatively, set `HF_IMU_REPO` and `HF_KEYPOINT_REPO` to Hugging Face model repository IDs and `HF_TOKEN` if either repository is private.
+For local development, the loader uses `01_autoencoder/models/anomaly/` for IMU and `01_autoencoder/models/keypoint/` for keypoints when each directory contains `model.onnx`, `scaler.npz`, and `config.json`. Model files are not committed. Alternatively, set `HF_IMU_REPO` and `HF_KEYPOINT_REPO` to Hugging Face model repository IDs and `HF_TOKEN` if either repository is private.
 
 ## Interface and inputs
 

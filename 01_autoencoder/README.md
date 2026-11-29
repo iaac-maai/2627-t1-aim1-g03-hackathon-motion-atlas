@@ -34,9 +34,9 @@ The table below reports the deployed run (the one whose setup A weights are in `
 
 Setup A was selected for the app because it had the lowest validation reconstruction MSE among the three autoencoder candidates. It does **not** lead every metric: setups B and C and the pose-deviation reference all have a higher test ROC AUC and recall. This is a small, participant-limited evaluation, not evidence of general performance on all construction footage.
 
-Setup A's architecture: 48 × 34 input → 128 → 16-number latent code → 128 → 48 × 34 reconstruction. At the live threshold (0.6588) on the 396 held-out test windows: TN 129, FP 19, FN 144, TP 104 (precision 0.846, recall 0.419, F1 0.561). These values are in [`deployed_run_setups_table.csv`](../reports/keypoint/deployed_run_setups_table.csv) and [`deployed_eval_summary.json`](../reports/keypoint/deployed_eval_summary.json).
+Setup A's architecture: 48 × 34 input → 128 → 16-number latent code → 128 → 48 × 34 reconstruction. At the live threshold (0.6588) on the 396 held-out test windows: TN 129, FP 19, FN 144, TP 104 (precision 0.846, recall 0.419, F1 0.561). These values are in [`deployed_run_setups_table.csv`](reports/keypoint/deployed_run_setups_table.csv) and [`deployed_eval_summary.json`](reports/keypoint/deployed_eval_summary.json).
 
-> **Legacy evidence, not the deployed model.** [`setups_table.csv`](../reports/keypoint/setups_table.csv) and [`pmin_sensitivity.csv`](../reports/keypoint/pmin_sensitivity.csv) come from a different, non-deployed training run (setup A: validation MSE 0.2086, threshold 0.6765, ROC AUC 0.788, precision 0.881, recall 0.536). Its weights are not in this repository, so those results cannot be reproduced. They are kept for the record only; see [`reports/keypoint/README.md`](../reports/keypoint/README.md).
+> **Legacy evidence, not the deployed model.** [`setups_table.csv`](reports/keypoint/setups_table.csv) and [`pmin_sensitivity.csv`](reports/keypoint/pmin_sensitivity.csv) come from a different, non-deployed training run (setup A: validation MSE 0.2086, threshold 0.6765, ROC AUC 0.788, precision 0.881, recall 0.536). Its weights are not in this repository, so those results cannot be reproduced. They are kept for the record only; see [`reports/keypoint/README.md`](reports/keypoint/README.md).
 
 ## Figures
 
@@ -44,13 +44,13 @@ Setup A's architecture: 48 × 34 input → 128 → 16-number latent code → 128
 
 ![Deployed model test-window reconstruction errors](../docs/images/model/keypoint_test_errors.png)
 
-**Legacy evidence (non-deployed run).** [`keypoint_anomaly_figure.png`](../reports/keypoint/keypoint_anomaly_figure.png) shows the same kind of view for the earlier, non-deployed run. It is not a deployed-model result.
+**Legacy evidence (non-deployed run).** [`keypoint_anomaly_figure.png`](reports/keypoint/keypoint_anomaly_figure.png) shows the same kind of view for the earlier, non-deployed run. It is not a deployed-model result.
 
 **Posture-angle context by activity.** This is a descriptive view of the keypoint data; it is not the autoencoder’s anomaly score and does not measure fatigue or safety.
 
-![Posture angles by task](../reports/keypoint/posture_angles_figure.png)
+![Posture angles by task](reports/keypoint/posture_angles_figure.png)
 
-The posture reports are in [`reports/keypoint/`](../reports/keypoint/). The deployed comparison values are in [`deployed_run_setups_table.csv`](../reports/keypoint/deployed_run_setups_table.csv); the `pmin` sensitivity table there ([`pmin_sensitivity.csv`](../reports/keypoint/pmin_sensitivity.csv)) is legacy evidence from the non-deployed run.
+The posture reports are in [`reports/keypoint/`](reports/keypoint/). The deployed comparison values are in [`deployed_run_setups_table.csv`](reports/keypoint/deployed_run_setups_table.csv); the `pmin` sensitivity table there ([`pmin_sensitivity.csv`](reports/keypoint/pmin_sensitivity.csv)) is legacy evidence from the non-deployed run.
 
 
 ## Model files
@@ -71,7 +71,7 @@ The trained artifacts are published in the [Motion Atlas Hugging Face model repo
 - [`keypoint_utils.py`](keypoint_utils.py) — keypoint loading, splitting, preprocessing, and window construction.
 - [`video_to_keypoints.py`](video_to_keypoints.py) — extracts keypoint CSVs from video for evaluation workflows.
 - [`score_keypoints.py`](score_keypoints.py) — scores a keypoint CSV or folder with the saved model.
-- [`reports/keypoint/deployed_run_setups_table.csv`](../reports/keypoint/deployed_run_setups_table.csv) — setup comparison metrics for the deployed run.
-- [`reports/keypoint/setups_table.csv`](../reports/keypoint/setups_table.csv), [`pmin_sensitivity.csv`](../reports/keypoint/pmin_sensitivity.csv), [`keypoint_anomaly_figure.png`](../reports/keypoint/keypoint_anomaly_figure.png) — **legacy evidence from the non-deployed run**; not deployed-model results.
+- [`reports/keypoint/deployed_run_setups_table.csv`](reports/keypoint/deployed_run_setups_table.csv) — setup comparison metrics for the deployed run.
+- [`reports/keypoint/setups_table.csv`](reports/keypoint/setups_table.csv), [`pmin_sensitivity.csv`](reports/keypoint/pmin_sensitivity.csv), [`keypoint_anomaly_figure.png`](reports/keypoint/keypoint_anomaly_figure.png) — **legacy evidence from the non-deployed run**; not deployed-model results.
 
 Dataset: Mäkelä et al., VTT-ConIoT, [Zenodo record 4683703](https://doi.org/10.5281/zenodo.4683703).

@@ -30,14 +30,14 @@ def test_read_threshold_rejects_missing_or_invalid(config):
 
 @pytest.mark.parametrize("folder", ["keypoint", "anomaly"])
 def test_local_configs_have_threshold(folder):
-    path = REPO / "models" / folder / "config.json"
+    path = REPO / "01_autoencoder" / "models" / folder / "config.json"
     if not path.is_file():
         pytest.skip(f"{path} not available")
     assert ml.read_threshold(json.loads(path.read_text(encoding="utf-8")), path) > 0
 
 
 def test_hf_upload_keypoint_config_matches_canonical():
-    canonical, upload = REPO / "models/keypoint/config.json", REPO / "hf_upload/keypoint/config.json"
+    canonical, upload = REPO / "01_autoencoder/models/keypoint/config.json", REPO / "hf_upload/keypoint/config.json"
     if not (canonical.is_file() and upload.is_file()):
         pytest.skip("configs not available")
     assert json.loads(canonical.read_text()) == json.loads(upload.read_text())
@@ -60,7 +60,7 @@ def test_subfolder_resolution(tmp_path, monkeypatch):
 
 
 def test_health_reports_actual_load():
-    if not all((REPO / "models/keypoint" / f).is_file() for f in ml.REQUIRED_FILES):
+    if not all((REPO / "01_autoencoder/models/keypoint" / f).is_file() for f in ml.REQUIRED_FILES):
         pytest.skip("local keypoint model files are not available")
     import os
     os.environ.pop("HF_KEYPOINT_REPO", None)

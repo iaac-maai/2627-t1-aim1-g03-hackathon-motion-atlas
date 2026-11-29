@@ -22,7 +22,7 @@ Motion Atlas lets a site lead pick a work video and see **when a worker's moveme
 
 | Part | Folder | Status |
 |---|---|---|
-| IMU autoencoders (Day 1) | `src/`, `models/`, `reports/` | Done: three models compared (see [Day 1](#day-1-imu-autoencoders)) |
+| IMU autoencoders (Day 1) | `01_autoencoder/imu_training/`, `01_autoencoder/models/`, `01_autoencoder/reports/` | Done: three models compared (see [Day 1](#day-1-imu-autoencoders)) |
 | Video-keypoint autoencoder | `01_autoencoder/` | Done: three autoencoders and two reference methods compared; the dense AE (16-value code) is deployed |
 | Scoring API (FastAPI + ONNX, on Render) | `02_model_server/` | Deployed; keypoint model in use by the app |
 | Web app (React + Cloudflare Worker + D1) | `03_app/` | Deployed: login, video analysis, History, Schedule, multi-person (experimental) |
@@ -48,7 +48,7 @@ Each input is a window of **48 frames (1.92 s at 25 fps) × 17 joints × (x, y) 
 - **Reference ("normal") movement:** tasks 13, 14 and 15 (walking straight, winding walking, pushing a cart). The model is trained only on these.
 - **Comparison movement:** tasks 7, 8, 11 and 12, used only for evaluation.
 - **Participant split:** users 1–9 train, 10–11 validation, 12–13 test. No participant appears in two splits.
-- **Threshold:** the 90th percentile of reference validation error, **MSE 0.6588** (`threshold_mse` in [`models/keypoint/config.json`](models/keypoint/config.json)). A window above it is flagged.
+- **Threshold:** the 90th percentile of reference validation error, **MSE 0.6588** (`threshold_mse` in [`01_autoencoder/models/keypoint/config.json`](01_autoencoder/models/keypoint/config.json)). A window above it is flagged.
 
 ### The deployed network (setup A)
 
@@ -65,7 +65,7 @@ flowchart LR
 ```
 
 - **Layers and size:** encoder `Linear(1632, 128) → ReLU → Linear(128, 16)`; decoder `Linear(16, 128) → ReLU → Linear(128, 1632)`, reshaped back to 48 × 34. There is no activation on the 16-number code. That makes **423,792 trainable parameters** (209,024 + 2,064 + 2,176 + 210,528).
-- **Checked against:** the PyTorch definition (`Dense` in [`01_autoencoder/keypoint_anomaly.ipynb`](01_autoencoder/keypoint_anomaly.ipynb)) and the deployed ONNX graph [`models/keypoint/model.onnx`](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae/tree/main/keypoint). The graph takes `keypoint_window (batch, 48, 34)` and outputs `embedding (batch, 16)` and `reconstruction (batch, 48, 34)`.
+- **Checked against:** the PyTorch definition (`Dense` in [`01_autoencoder/keypoint_anomaly.ipynb`](01_autoencoder/keypoint_anomaly.ipynb)) and the deployed ONNX graph [`01_autoencoder/models/keypoint/model.onnx`](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae/tree/main/keypoint). The graph takes `keypoint_window (batch, 48, 34)` and outputs `embedding (batch, 16)` and `reconstruction (batch, 48, 34)`.
 - **Training:** Adam (learning rate 0.001), batch 64, at most 40 epochs, early stopping after 6 epochs without validation improvement, seed 42. The weights from the epoch with the lowest validation error are kept.
 - **Score:** the mean squared error over all 1,632 values of the window, in standardized units. It is **not an accuracy**: lower means the movement is closer to the reference tasks.
 
@@ -73,7 +73,7 @@ flowchart LR
 
 ![Training and validation MSE per epoch for setups A, B and C. Setup A, the deployed model, drops from 0.75 to about 0.10 training MSE and from 0.46 to 0.208 validation MSE, with the kept weights at epoch 39 (validation 0.2079). B is kept at epoch 34 (0.3095) and C at epoch 40 (0.3040).](docs/images/model/keypoint_training_loss.png)
 
-*Training split: reference-task windows of users 1–9 (1,473). Validation split: users 10–11 (225). Source: the training log saved in the notebook, extracted to [`reports/keypoint/deployed_run_training_history.csv`](reports/keypoint/deployed_run_training_history.csv).*
+*Training split: reference-task windows of users 1–9 (1,473). Validation split: users 10–11 (225). Source: the training log saved in the notebook, extracted to [`01_autoencoder/reports/keypoint/deployed_run_training_history.csv`](01_autoencoder/reports/keypoint/deployed_run_training_history.csv).*
 
 ### Setups A–C against two reference methods
 
@@ -87,7 +87,7 @@ flowchart LR
 
 ![Two bar charts. Test ROC AUC, higher is better: A 0.784, B 0.807, C 0.814, PCA 0.766, pose deviation 0.843. Validation MSE, lower is better: A 0.2079, B 0.3095, C 0.3040, PCA 0.2670; pose deviation has none because it does not reconstruct.](docs/images/model/keypoint_setup_comparison.png)
 
-*Validation MSE (lower is better) is mean reconstruction error on the 225 reference-task windows of users 10–11. It is the only criterion used to choose the deployed model. Test ROC AUC (higher is better; 0.5 is chance) measures how well each score separates the 248 comparison-task windows from the 148 reference-task windows of held-out users 12–13. Precision and recall use each method's own 90th-percentile validation threshold. Source: [`reports/keypoint/deployed_run_setups_table.csv`](reports/keypoint/deployed_run_setups_table.csv). The A, PCA and pose-deviation rows were re-checked by re-scoring, in [`reports/keypoint/deployed_eval_summary.json`](reports/keypoint/deployed_eval_summary.json).*
+*Validation MSE (lower is better) is mean reconstruction error on the 225 reference-task windows of users 10–11. It is the only criterion used to choose the deployed model. Test ROC AUC (higher is better; 0.5 is chance) measures how well each score separates the 248 comparison-task windows from the 148 reference-task windows of held-out users 12–13. Precision and recall use each method's own 90th-percentile validation threshold. Source: [`01_autoencoder/reports/keypoint/deployed_run_setups_table.csv`](01_autoencoder/reports/keypoint/deployed_run_setups_table.csv). The A, PCA and pose-deviation rows were re-checked by re-scoring, in [`01_autoencoder/reports/keypoint/deployed_eval_summary.json`](01_autoencoder/reports/keypoint/deployed_eval_summary.json).*
 
 A reconstructs reference movement best, which is why it was chosen. But it does not separate the task groups best: B, C and the simple pose-deviation baseline reach a higher test AUC. Picking on validation reconstruction alone favoured the model that also rebuilds unfamiliar movement fairly well.
 
@@ -95,7 +95,7 @@ A reconstructs reference movement best, which is why it was chosen. But it does 
 
 ![Left: histogram of reconstruction MSE for the 396 test windows on a log scale; reference-task windows (blue) mostly fall between 0.02 and 0.3, and comparison-task windows (orange) form a tall peak around 0.6–0.8, straddling the dashed threshold line at 0.6588. Right: confusion matrix at that threshold: reference windows 129 not flagged and 19 flagged; comparison windows 144 not flagged and 104 flagged; precision 0.846, recall 0.419.](docs/images/model/keypoint_test_errors.png)
 
-*Held-out test users 12–13: 396 windows. Source: the deployed model file ([`keypoint/model.onnx` on Hugging Face](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae/tree/main/keypoint), identical to the local `models/keypoint/model.onnx`) re-scored with its scaler by [`01_autoencoder/evaluate_deployed_keypoint.py`](01_autoencoder/evaluate_deployed_keypoint.py). Output: [`reports/keypoint/deployed_window_errors.csv`](reports/keypoint/deployed_window_errors.csv) and [`deployed_eval_summary.json`](reports/keypoint/deployed_eval_summary.json).*
+*Held-out test users 12–13: 396 windows. Source: the deployed model file ([`keypoint/model.onnx` on Hugging Face](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae/tree/main/keypoint), identical to the local `01_autoencoder/models/keypoint/model.onnx`) re-scored with its scaler by [`01_autoencoder/evaluate_deployed_keypoint.py`](01_autoencoder/evaluate_deployed_keypoint.py). Output: [`01_autoencoder/reports/keypoint/deployed_window_errors.csv`](01_autoencoder/reports/keypoint/deployed_window_errors.csv) and [`deployed_eval_summary.json`](01_autoencoder/reports/keypoint/deployed_eval_summary.json).*
 
 **What the threshold means:** 0.6588 is the error that 90% of reference-task validation windows stay under; 23 of the 225 exceed it. Above it, a window is flagged for human review.
 
@@ -107,8 +107,8 @@ The **Model** tab in the app shows interactive 3D views: input against reconstru
 
 ### Evidence notes
 
-- **Two training runs are in the repository; only one is deployed.** The live API loads `keypoint/model.onnx` from Hugging Face. On 27 Nov 2026 that file had the same SHA-256 (`67fc9551…`) as `models/keypoint/model.onnx`, and the live `/health` reported threshold 0.6588. Re-scoring that file reproduces the notebook's saved outputs exactly (validation MSE 0.207885, threshold 0.65884), so every number above comes from that run.
-- **Legacy evidence from the non-deployed run.** [`reports/keypoint/setups_table.csv`](reports/keypoint/setups_table.csv), [`pmin_sensitivity.csv`](reports/keypoint/pmin_sensitivity.csv) and [`keypoint_anomaly_figure.png`](reports/keypoint/keypoint_anomaly_figure.png) are kept for the record but are **not deployed-model results** (see [`reports/keypoint/README.md`](reports/keypoint/README.md)). They come from a different run: validation MSE 0.2086, threshold 0.6765, precision 0.881, recall 0.536. That run's weights are not in this repository or on Hugging Face, so its results can't be reproduced. An earlier version of this README, and the Model tab, quoted them for the deployed model; the Model tab now uses the deployed run's window errors.
+- **Two training runs are in the repository; only one is deployed.** The live API loads `keypoint/model.onnx` from Hugging Face. On 27 Nov 2026 that file had the same SHA-256 (`67fc9551…`) as `01_autoencoder/models/keypoint/model.onnx`, and the live `/health` reported threshold 0.6588. Re-scoring that file reproduces the notebook's saved outputs exactly (validation MSE 0.207885, threshold 0.65884), so every number above comes from that run.
+- **Legacy evidence from the non-deployed run.** [`01_autoencoder/reports/keypoint/setups_table.csv`](01_autoencoder/reports/keypoint/setups_table.csv), [`pmin_sensitivity.csv`](01_autoencoder/reports/keypoint/pmin_sensitivity.csv) and [`keypoint_anomaly_figure.png`](01_autoencoder/reports/keypoint/keypoint_anomaly_figure.png) are kept for the record but are **not deployed-model results** (see [`01_autoencoder/reports/keypoint/README.md`](01_autoencoder/reports/keypoint/README.md)). They come from a different run: validation MSE 0.2086, threshold 0.6765, precision 0.881, recall 0.536. That run's weights are not in this repository or on Hugging Face, so its results can't be reproduced. An earlier version of this README, and the Model tab, quoted them for the deployed model; the Model tab now uses the deployed run's window errors.
 - **Re-running:** `python 01_autoencoder/evaluate_deployed_keypoint.py` (needs the VTT-ConIoT keypoint CSVs in `data/`), then `extract_notebook_results.py` and `make_readme_figures.py`. Nothing is retrained.
 
 ## Repository map
@@ -116,14 +116,13 @@ The **Model** tab in the app shows interactive 3D views: input against reconstru
 | Path | Contents |
 |---|---|
 | `01_autoencoder/` | Keypoint autoencoder notebook, video-to-keypoints converter, scoring utilities |
+| `01_autoencoder/models/`, `01_autoencoder/reports/` | Model configs, scalers, metrics and figures (IMU and keypoint). Model weights (`.onnx`, `.pt`) are not in Git; the deployed ones are on [Hugging Face](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae) |
+| `01_autoencoder/imu_training/` | Day 1 IMU training scripts (dependencies in `01_autoencoder/requirements-train.txt`) |
 | `02_model_server/` | FastAPI + Gradio scoring service, Render blueprint, tests ([README](02_model_server/README.md)) |
 | `03_app/` | Motion Atlas web app: React (Vite), Cloudflare Worker, D1 migrations, tests ([README](03_app/README.md)) |
 | `04_final/diagrams/` | Final presentation diagrams, editable SVG + PNG ([README](04_final/diagrams/README.md)) |
+| `docs/images/` | Screenshots and figures used in this README |
 | `hf_upload/` | The `config.json` files (`imu/`, `keypoint/`) published to Hugging Face with each model; the model binaries are not in Git |
-| `models/`, `reports/` | Model configs, scalers, metrics and figures (IMU and keypoint). Model weights (`.onnx`, `.pt`) are not in Git; the deployed ones are on [Hugging Face](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae) |
-| `src/` | Day 1 IMU training scripts |
-| `slides/` | Day 1 presentation |
-| `model_app/` | The course's example model server (Fashion-MNIST); a reference, not part of Motion Atlas |
 | `data/` | Local dataset files; not in Git |
 
 ## Running it locally
@@ -205,7 +204,7 @@ Training and validation loss both fall across the runs. Validation loss stays ab
 
 | Dense AE | Conv AE, latent 32 | Conv AE, latent 16 |
 |---|---|---|
-| ![Dense AE training and validation loss](reports/loss_curve.png) | ![Convolutional AE with 32 latent values: training and validation loss](reports/conv1d_v2/loss_curve.png) | ![Convolutional AE with 16 latent values: training and validation loss](reports/conv1d_latent16/loss_curve.png) |
+| ![Dense AE training and validation loss](01_autoencoder/reports/loss_curve.png) | ![Convolutional AE with 32 latent values: training and validation loss](01_autoencoder/reports/conv1d_v2/loss_curve.png) | ![Convolutional AE with 16 latent values: training and validation loss](01_autoencoder/reports/conv1d_latent16/loss_curve.png) |
 
 ### Test reconstructions
 
@@ -213,19 +212,19 @@ These plots compare original and reconstructed signals for one fixed test window
 
 | Dense AE | Conv AE, latent 32 | Conv AE, latent 16 |
 |---|---|---|
-| ![Dense AE test-window reconstruction](reports/reconstruction.png) | ![Convolutional AE with 32 latent values: test-window reconstruction](reports/conv1d_v2/reconstruction.png) | ![Convolutional AE with 16 latent values: test-window reconstruction](reports/conv1d_latent16/reconstruction.png) |
+| ![Dense AE test-window reconstruction](01_autoencoder/reports/reconstruction.png) | ![Convolutional AE with 32 latent values: test-window reconstruction](01_autoencoder/reports/conv1d_v2/reconstruction.png) | ![Convolutional AE with 16 latent values: test-window reconstruction](01_autoencoder/reports/conv1d_latent16/reconstruction.png) |
 
 ### Re-running the IMU models
 
-Run from the repository root in a Python environment with PyTorch, NumPy, pandas and Matplotlib installed (`requirements-train.txt`). The dataset must be extracted under `data/VTT_ConIot_Dataset/`.
+Run from the repository root in a Python environment with PyTorch, NumPy, pandas and Matplotlib installed (`01_autoencoder/requirements-train.txt`). The dataset must be extracted under `data/VTT_ConIot_Dataset/`.
 
 ```powershell
-python .\src\train_autoencoder.py
-python ".\src\train_autoencoder v2.py"
-python .\src\train_autoencoder_conv16.py
+python .\01_autoencoder\imu_training\train_autoencoder.py
+python ".\01_autoencoder\imu_training\train_autoencoder v2.py"
+python .\01_autoencoder\imu_training\train_autoencoder_conv16.py
 ```
 
-Each script writes its model artifacts and reports to the corresponding folders under `models/` and `reports/`.
+Each script writes its model artifacts and reports to the corresponding folders under `01_autoencoder/models/` and `01_autoencoder/reports/`.
 
 ## AI usage disclosure
 

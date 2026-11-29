@@ -1,12 +1,12 @@
 """Re-score the deployed keypoint autoencoder on the VTT-ConIoT splits and write its per-window errors.
 
-Reads only existing artifacts: the dataset keypoint CSVs (data/, not in Git), models/keypoint/model.onnx,
-models/keypoint/scaler.npz and models/keypoint/config.json (the files published to Hugging Face and loaded by
+Reads only existing artifacts: the dataset keypoint CSVs (data/, not in Git), 01_autoencoder/models/keypoint/model.onnx,
+01_autoencoder/models/keypoint/scaler.npz and 01_autoencoder/models/keypoint/config.json (the files published to Hugging Face and loaded by
 the Render API). Nothing is trained and no model file is changed.
 
 Writes:
-  reports/keypoint/deployed_window_errors.csv   one row per validation/test window: split, user, task, label, mse
-  reports/keypoint/deployed_eval_summary.json   counts, mean MSEs, both thresholds and the test metrics at each
+  01_autoencoder/reports/keypoint/deployed_window_errors.csv   one row per validation/test window: split, user, task, label, mse
+  01_autoencoder/reports/keypoint/deployed_eval_summary.json   counts, mean MSEs, both thresholds and the test metrics at each
 
 Run from the repository root:  python 01_autoencoder/evaluate_deployed_keypoint.py
 """
@@ -25,8 +25,8 @@ sys.path.insert(0, str(ROOT / "01_autoencoder"))
 import keypoint_utils as ku  # noqa: E402
 
 DATA_DIR = ROOT / "data" / "VTT_ConIot_Dataset" / "VTT-ConIoT-Video-Keypoints"
-MODEL_DIR = ROOT / "models" / "keypoint"
-OUT_DIR = ROOT / "reports" / "keypoint"
+MODEL_DIR = ROOT / "01_autoencoder" / "models" / "keypoint"
+OUT_DIR = ROOT / "01_autoencoder" / "reports" / "keypoint"
 SEED = 42  # as in keypoint_anomaly.ipynb
 
 
@@ -84,7 +84,7 @@ def main() -> None:
 
     p90 = float(np.percentile(val_err, 90))
     summary = {
-        "model_file": "models/keypoint/model.onnx", "model_sha256": sha256(MODEL_DIR / "model.onnx"),
+        "model_file": "01_autoencoder/models/keypoint/model.onnx", "model_sha256": sha256(MODEL_DIR / "model.onnx"),
         "scaler_sha256": sha256(MODEL_DIR / "scaler.npz"), "scaler_matches_rebuilt_training_scaler": scaler_matches,
         "pmin": pmin,
         "windows": {"train": int(len(d["train_x"])), "validation": int(len(val_err)), "test": int(len(test_err)),

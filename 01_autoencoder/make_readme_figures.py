@@ -1,11 +1,11 @@
 """Draw the README figures for the deployed keypoint autoencoder from saved artifacts only.
 
-Inputs (all in reports/keypoint/):
+Inputs (all in 01_autoencoder/reports/keypoint/):
   deployed_run_training_history.csv  from extract_notebook_results.py (notebook training log)
   deployed_run_setups_table.csv      from extract_notebook_results.py (notebook results table)
   deployed_window_errors.csv         from evaluate_deployed_keypoint.py (deployed ONNX re-scored)
   deployed_eval_summary.json         from evaluate_deployed_keypoint.py
-and models/keypoint/config.json (the deployed threshold).
+and 01_autoencoder/models/keypoint/config.json (the deployed threshold).
 
 Writes docs/images/model/keypoint_training_loss.png, keypoint_setup_comparison.png, keypoint_test_errors.png.
 Run from the repository root:  python 01_autoencoder/make_readme_figures.py
@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-REP = ROOT / "reports" / "keypoint"
+REP = ROOT / "01_autoencoder" / "reports" / "keypoint"
 OUT = ROOT / "docs" / "images" / "model"
 
 INK, MUTED, GRID = "#1f2328", "#59636e", "#d8dee4"
@@ -71,7 +71,7 @@ def training_loss() -> None:
     footer(fig, "Training = reference-task windows (tasks 13–15) of users 1–9, 1,473 windows; validation = users 10–11, "
                 "225 windows.\nTraining MSE is the mean over each epoch's mini-batches; the weights from the epoch with the "
                 "lowest validation MSE are kept.\nSource: training log saved in 01_autoencoder/keypoint_anomaly.ipynb "
-                "(cell 8) → reports/keypoint/deployed_run_training_history.csv")
+                "(cell 8) → 01_autoencoder/reports/keypoint/deployed_run_training_history.csv")
     fig.tight_layout(rect=(0, 0.14, 1, 0.94))
     fig.savefig(OUT / "keypoint_training_loss.png", dpi=150)
     plt.close(fig)
@@ -111,8 +111,8 @@ def setup_comparison() -> None:
                  fontweight="bold", color=INK)
     footer(fig, "Test = held-out users 12–13: 396 windows (148 reference-task, 248 comparison-task). Validation = users 10–11, "
                 "225 reference-task windows. The model was chosen on validation MSE only.\nSource: results table saved in "
-                "01_autoencoder/keypoint_anomaly.ipynb (cell 10) → reports/keypoint/deployed_run_setups_table.csv; "
-                "A and both references re-checked in reports/keypoint/deployed_eval_summary.json")
+                "01_autoencoder/keypoint_anomaly.ipynb (cell 10) → 01_autoencoder/reports/keypoint/deployed_run_setups_table.csv; "
+                "A and both references re-checked in 01_autoencoder/reports/keypoint/deployed_eval_summary.json")
     fig.tight_layout(rect=(0, 0.1, 1, 0.94), w_pad=4)
     fig.savefig(OUT / "keypoint_setup_comparison.png", dpi=150)
     plt.close(fig)
@@ -121,7 +121,7 @@ def setup_comparison() -> None:
 def test_errors() -> None:
     rows = [r for r in read_csv(REP / "deployed_window_errors.csv") if r["split"] == "test"]
     err = np.array([float(r["mse"]) for r in rows]); lab = np.array([int(r["label"]) for r in rows])
-    cut = float(json.loads((ROOT / "models" / "keypoint" / "config.json").read_text(encoding="utf-8"))["threshold_mse"])
+    cut = float(json.loads((ROOT / "01_autoencoder" / "models" / "keypoint" / "config.json").read_text(encoding="utf-8"))["threshold_mse"])
     summ = json.loads((REP / "deployed_eval_summary.json").read_text(encoding="utf-8"))["deployed_config_threshold"]
     cm = summ["confusion"]
     assert abs(summ["threshold"] - cut) < 1e-12
@@ -152,10 +152,10 @@ def test_errors() -> None:
                  fontweight="bold")
     fig.suptitle("Held-out test workers 12–13: errors and the deployed threshold", x=0.01, ha="left", fontsize=13,
                  fontweight="bold", color=INK)
-    footer(fig, "Threshold = 90th percentile of reference-task validation error (users 10–11), stored in models/keypoint/config.json "
+    footer(fig, "Threshold = 90th percentile of reference-task validation error (users 10–11), stored in 01_autoencoder/models/keypoint/config.json "
                 "and used by the API. 'Comparison' is a task group, not a label of unsafe or abnormal movement.\nSource: "
-                "models/keypoint/model.onnx re-scored by 01_autoencoder/evaluate_deployed_keypoint.py → "
-                "reports/keypoint/deployed_window_errors.csv, deployed_eval_summary.json")
+                "01_autoencoder/models/keypoint/model.onnx re-scored by 01_autoencoder/evaluate_deployed_keypoint.py → "
+                "01_autoencoder/reports/keypoint/deployed_window_errors.csv, deployed_eval_summary.json")
     fig.tight_layout(rect=(0, 0.1, 1, 0.94))
     fig.savefig(OUT / "keypoint_test_errors.png", dpi=150)
     plt.close(fig)

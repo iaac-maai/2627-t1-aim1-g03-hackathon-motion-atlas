@@ -1,6 +1,5 @@
 import os
 import ctypes
-from xml.parsers.expat import model
 
 # Windows workaround: load the system C++ runtime before PyTorch.
 if os.name == "nt":
@@ -26,11 +25,11 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 
-
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]  # repository root (data/ lives here)
+AE = ROOT / "01_autoencoder"
 DATA_DIR = ROOT / "data"
-MODEL_DIR = ROOT / "models" / "conv1d_latent16"
-REPORT_DIR = ROOT / "reports" / "conv1d_latent16"
+MODEL_DIR = AE / "models" / "conv1d_v2"
+REPORT_DIR = AE / "reports" / "conv1d_v2"
 
 WINDOW = 200
 STRIDE = 100
@@ -38,7 +37,6 @@ BATCH_SIZE = 128
 EPOCHS = 30
 PATIENCE = 5
 SEED = 42
-LATENT_DIM = 16
 
 # Participants never overlap between splits.
 TRAIN_USERS = list(range(1, 10))
@@ -56,52 +54,29 @@ FEATURES = [
 
 
 class Autoencoder(nn.Module):
-    """1D convolutional autoencoder with a 32-value latent vector."""
+    """Compress a 200 x 18 window into 32 latent values."""
 
     def __init__(self):
         super().__init__()
-
         self.encoder = nn.Sequential(
-            # Input after transpose: (batch, 18, 200)
-            nn.Conv1d(len(FEATURES), 32, kernel_size=5,
-                      stride=2, padding=2),
-            nn.ReLU(),                         # (batch, 32, 100)
-
-            nn.Conv1d(32, 64, kernel_size=5,
-                      stride=2, padding=2),
-            nn.ReLU(),                         # (batch, 64, 50)
-
-            nn.Conv1d(64, 64, kernel_size=5,
-                      stride=2, padding=2),
-            nn.ReLU(),                         # (batch, 64, 25)
-
             nn.Flatten(),
-            nn.Linear(64 * 25, LATENT_DIM),             # compress to 16 latent values
-        )
-
-        self.decoder = nn.Sequential(
-            nn.Linear(LATENT_DIM, 64 * 25),
+            nn.Linear(WINDOW * len(FEATURES), 256),
             nn.ReLU(),
-            nn.Unflatten(1, (64, 25)),
-
-            nn.ConvTranspose1d(64, 64, kernel_size=4,
-                               stride=2, padding=1),
-            nn.ReLU(),                         # (batch, 64, 50)
-
-            nn.ConvTranspose1d(64, 32, kernel_size=4,
-                               stride=2, padding=1),
-            nn.ReLU(),                         # (batch, 32, 100)
-
-            nn.ConvTranspose1d(32, len(FEATURES), kernel_size=4,
-                               stride=2, padding=1),
-            # Output: (batch, 18, 200)
+            nn.Linear(256, 64),
+            nn.ReLU(),
+            nn.Linear(64, 32),
+        )
+        self.decoder = nn.Sequential(
+            nn.Linear(32, 64),
+            nn.ReLU(),
+            nn.Linear(64, 256),
+            nn.ReLU(),
+            nn.Linear(256, WINDOW * len(FEATURES)),
+            nn.Unflatten(1, (WINDOW, len(FEATURES))),
         )
 
     def forward(self, x):
-        # Dataset format: (batch, time, channels)
-        x = x.transpose(1, 2)
-        reconstructed = self.decoder(self.encoder(x))
-        return reconstructed.transpose(1, 2)
+        return self.decoder(self.encoder(x))
 
 
 def load_recordings():
@@ -161,7 +136,7 @@ def load_recordings():
             )
             raise ValueError(
                 f"Unexpected timestamps in {path.name}. "
-                "Inspect reports/data_audit.csv before training."
+                "Inspect 01_autoencoder/reports/data_audit.csv before training."
             )
 
         records.append((user, activity, path.name, values))
@@ -216,8 +191,8 @@ def evaluate(model, loader, device):
 
 
 def main():
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    MODEL_DIR.mkdir(exist_ok=True)
+    REPORT_DIR.mkdir(exist_ok=True)
 
     random.seed(SEED)
     np.random.seed(SEED)
@@ -278,8 +253,6 @@ def main():
     test_loader = loader(test_x)
 
     model = Autoencoder().to(device)
-    print("Model:", type(model))
-    print("Parameter count:", sum(p.numel() for p in model.parameters()))
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     history = []
     best_loss = float("inf")
@@ -334,12 +307,12 @@ def main():
     baseline_loss = float(np.mean(test_x ** 2))
 
     config = {
-        "model": "Conv1dAutoencoder",
+        "model": "DenseAutoencoder",
         "window": WINDOW,
         "training_stride": STRIDE,
         "evaluation_stride": WINDOW,
         "sampling_rate_hz": 100,
-        "latent_dim": LATENT_DIM,
+        "latent_dim": 32,
         "features": FEATURES,
         "train_users": TRAIN_USERS,
         "validation_users": VAL_USERS,
@@ -372,8 +345,6 @@ def main():
         "train_windows": len(train_x),
         "validation_windows": len(val_x),
         "test_windows": len(test_x),
-        "evaluation_split" : "test",
-        "evaluation_users" : TEST_USERS,
     }
     (REPORT_DIR / "metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"

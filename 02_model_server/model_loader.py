@@ -10,8 +10,8 @@ from huggingface_hub import snapshot_download
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_MODEL_DIRS = {
-    "imu": REPO_ROOT / "models" / "anomaly",
-    "keypoint": REPO_ROOT / "models" / "keypoint",
+    "imu": REPO_ROOT / "01_autoencoder" / "models" / "anomaly",
+    "keypoint": REPO_ROOT / "01_autoencoder" / "models" / "keypoint",
 }
 REPO_ENV_VARS = {"imu": "HF_IMU_REPO", "keypoint": "HF_KEYPOINT_REPO"}
 # Optional folder inside the HF repo (e.g. "keypoint"). When unset, a folder named after the

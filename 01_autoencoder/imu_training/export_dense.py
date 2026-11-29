@@ -6,9 +6,10 @@ import numpy as np
 import onnxruntime as ort
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = ROOT / "models"
-SOURCE = ROOT / "src" / "train_autoencoder.py"
+ROOT = Path(__file__).resolve().parents[2]  # repository root (data/ lives here)
+AE = ROOT / "01_autoencoder"
+MODEL_DIR = AE / "models"
+SOURCE = AE / "imu_training" / "train_autoencoder.py"
 
 # Load the same dense model class used for training.
 spec = importlib.util.spec_from_file_location("dense_train", SOURCE)

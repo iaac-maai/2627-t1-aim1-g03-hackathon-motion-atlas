@@ -4,7 +4,7 @@
 Works on the dataset's keypoint files and on the CSVs written by video_to_keypoints.py.
 Needs keypoint_utils.py in the same folder (or on PYTHONPATH).
 
-1. Anomaly score (needs the trained keypoint model, models/keypoint/):
+1. Anomaly score (needs the trained keypoint model, 01_autoencoder/models/keypoint/):
    each 48-frame window goes through the autoencoder; windows whose reconstruction error is above the
    threshold stored in config.json are flagged.
 2. Posture summary (no model needed): share of time with the trunk bent forward, knees bent or arms raised,
@@ -15,7 +15,7 @@ The posture thresholds are indicative values in the spirit of the REBA ergonomic
 They are NOT a medical or legal assessment; change them with the options below.
 
 Usage
-    python score_keypoints.py keypoints_out --model-dir models/keypoint
+    python score_keypoints.py keypoints_out --model-dir 01_autoencoder/models/keypoint
     python score_keypoints.py clip.keypoints.csv --angles-only
 """
 import argparse
@@ -82,7 +82,7 @@ def score_file(path, model, args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", help="a keypoint CSV or a folder of them")
-    ap.add_argument("--model-dir", default="models/keypoint", help="folder with model.onnx, scaler.npz, config.json")
+    ap.add_argument("--model-dir", default=str(Path(__file__).resolve().parent / "models" / "keypoint"), help="folder with model.onnx, scaler.npz, config.json")
     ap.add_argument("--angles-only", action="store_true", help="skip the autoencoder, posture summary only")
     ap.add_argument("--trunk", type=float, default=20, help="trunk lean threshold in degrees")
     ap.add_argument("--knee", type=float, default=30, help="knee bend threshold in degrees")
