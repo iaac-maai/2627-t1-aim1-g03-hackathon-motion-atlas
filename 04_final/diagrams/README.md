@@ -1,53 +1,26 @@
 # Motion Atlas: final diagrams
-## Use case
-Motion Atlas helps a site supervisor review video windows where movement differs from the model’s reference. A flag is a prompt for human review, not a fatigue, injury-risk, or safety assessment.
 
-## User stories
-- **Site supervisor (shown in the supervisor user flow):** As a site supervisor, I want to review the video windows where a worker’s movement differs from the model’s reference, so I can decide what to look at more closely.
-- **Construction worker being recorded (not yet supported in the app):** As a construction worker whose video is analyzed, I want to understand what is processed, what is stored, and who can view my results, so I can discuss flagged moments with my supervisor.
+The four final diagrams, how they are drawn and what each claim is checked against. The use case, user stories, live system, reflection and limitations are in the [final README](../README.md).
 
-  The diagrams already answer the first two parts:
-  - **Browser → Worker:** the video stays in the browser. The browser sends only the extracted keypoint JSON (per frame: x, y and confidence for 17 points), along with the session cookie from the team-password login.
-  - **Worker → Render:** the Worker checks the session and the payload size, then forwards the same keypoint JSON to `POST /predict/keypoints`. It sends no cookie, user ID or account details. Render returns the window scores, flags and times.
-  - **Worker → D1 (History):** a separate save stores summaries and window scores, not video, keypoints or file names. Render is not involved.
+## Diagrams
 
-  History is shared: everyone who logs in with the team password can see, open and delete every saved record. The owner field holds the fixed value `shared-team`, not anyone's identity and not the worker in the video, and records hold no worker name or ID. The app has no consent step and no worker account or view, so sharing results with the worker happens outside the app.
+| Diagram | Files |
+| --- | --- |
+| System architecture | [SVG](system-architecture.svg) · [PNG](system-architecture.png) |
+| Supervisor user flow | [SVG](supervisor-user-flow.svg) · [PNG](supervisor-user-flow.png) |
+| Analysis and save sequence | [SVG](analysis-and-save-sequence.svg) · [PNG](analysis-and-save-sequence.png) |
+| Reopen saved analysis | [SVG](reopen-saved-analysis.svg) · [PNG](reopen-saved-analysis.png) |
 
-## Live system
-- App: https://motion-atlas.motion-atlas-team3.workers.dev/
-- Model server: [https://construction-safety-model-api.onrender.com]
-- Model artifacts: [https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae]
+## Source files
 
-## How a visitor gets in
-The app's only sign-in is **one shared team password**, checked by the Worker (`03_app/worker/gate.ts`). The Worker runs before every request, so a visitor without a session gets a small login page and none of the app. A correct password sets a 12-hour session cookie (`Secure`, `HttpOnly`, `SameSite=Lax`). After that, the app, analysis, History and Analytics work; without the cookie, private API routes answer 401 "Please log in to use Motion Atlas." There are no individual accounts, no sign-up and no email codes. Details: [app README, Login](../../03_app/README.md#login-one-shared-team-password).
+The diagrams are generated from code in [`src/`](src/): [`diagrams.mjs`](src/diagrams.mjs) defines each diagram, [`lib.mjs`](src/lib.mjs) holds the shared drawing helpers, and [`build.mjs`](src/build.mjs) writes the SVG and PNG files into this folder. The Inter and Mulish fonts are in [`src/fonts/`](src/fonts/).
 
-**Cloudflare Access, if still enabled.** Until 27 November 2026 the live hostname was also behind a Cloudflare Access application (a `302` to an email one-time-code login on `*.cloudflareaccess.com`, checked with `curl -i`). Access is set in the Cloudflare dashboard, not in this repository, so the code can't remove it. While it stays on, visitors pass its email code first and then the team password. The dashboard steps to remove it are in the [app README](../../03_app/README.md#cloudflare-access-dashboard-only).
+```bash
+node 04_final/diagrams/src/build.mjs            # from the repository root; SVG + PNG
+node 04_final/diagrams/src/build.mjs --svg-only
+```
 
-## Shared team password (brief section 7.2)
-The brief requires that "the shared password from Wednesday stays required for everyone." Motion Atlas now meets this directly. The password is the Worker secret `APP_PASSWORD` (set with `wrangler secret put`, never in Git), checked on the server, and required for the page and every private API route. The password and test details are given in the course hand-in, never in the repository.
-
-## Model start-up and wake-up
-- **Model download.** Render runs `02_model_server` with `HF_KEYPOINT_REPO` / `HF_IMU_REPO` set in its dashboard (`render.yaml` declares them with `sync: false`, so the values aren't in Git). The first time a model is loaded, `model_loader.py` calls `huggingface_hub.snapshot_download` to fetch `model.onnx`, `scaler.npz` and `config.json` from that repo, then caches them for the life of the process. Render's start-up health check (`healthCheckPath: /health`) is normally that first load. The live repo ID is not verifiable from the repository; the published model is linked above.
-- **Wake-up call.** Render's free plan sleeps when idle. When the user picks a video, the app sends `GET /api/health` (`03_app/src/api.ts`, `wakeModelServer`) and ignores the reply. The Worker forwards it to Render `GET /health` without a session check, and `/health` loads both models. Pose extraction runs in the browser meanwhile, so the server is often awake by the time the keypoints are sent. `/api/health` is the one API route that works without the team password.
-
-## Final diagrams
-- [System architecture](system-architecture.svg)
-- [Supervisor user flow](supervisor-user-flow.svg)
-- [Analysis and save sequence](analysis-and-save-sequence.svg)
-- [Reopen saved analysis](reopen-saved-analysis.svg)
-
-## Reflection
-- **What is clear:** We now understand the full path from video to review: pose keypoints are extracted in the browser, the model scores short windows, and the supervisor reviews the flagged moments. A flag means movement differs from the model’s reference; it does not tell us why.
-
-- **What is still unclear:** We have not yet shown how well the model generalizes to different workers, camera angles, and real site conditions. We also need stronger evidence for multi-person identity tracking, where people can be missed or confused.
-
-- **What we would do next:** We would test the system on a larger, more varied set of site videos with labelled people and review moments. We would compare pose extraction methods on the same clips, measure how often the model’s flags match human review, and improve tracking before relying on per-person results.
-
-## Limitations
-- The model flags movement that differs from its reference; it does not identify the cause or diagnose fatigue, injury risk, or safety.
-- Multi-person tracking may miss people or confuse identities; check the tracks before interpreting them.
-- History stores summaries and window scores for single-person analyses, not video or keypoints. Multi-person results are not saved to History.
-
+PNG export renders each SVG in headless Microsoft Edge through `playwright-core`, a dev dependency of `03_app` (install `03_app` dependencies first). Pass `--channel chrome` to use Chrome.
 
 ## Visual language
 
@@ -79,5 +52,3 @@ Colors, type (Mulish headings, Inter body) and radii come from the app's current
 | A saved analysis has no skeleton or quality checks; replay needs a local file and isn't uploaded; without one, play buttons are disabled | `src/App.tsx` |
 | Multi-person: tracks A, B, C …, scored per track, uncertain identity shown as separate stretches, not saved to History | `src/components/MultiPersonAnalysis.tsx` |
 | Score is movement deviation from reference data, not fatigue, workload, injury risk or safety | `MultiPersonAnalysis.tsx`, `App.tsx`, `02_model_server/app.py` |
-
-

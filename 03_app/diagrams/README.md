@@ -9,4 +9,4 @@ The Wednesday diagrams for this app live in [`04_final/diagrams/`](../../04_fina
 | Analysis and save sequence | The scoring request, then the separate automatic History save, with the saved and failed outcomes | [SVG](../../04_final/diagrams/analysis-and-save-sequence.svg) · [PNG](../../04_final/diagrams/analysis-and-save-sequence.png) |
 | Reopen saved analysis | Loading History, opening one record (found / 404), and the optional local replay | [SVG](../../04_final/diagrams/reopen-saved-analysis.svg) · [PNG](../../04_final/diagrams/reopen-saved-analysis.png) |
 
-The visual language, the checks against the code, and the user stories are in [`04_final/diagrams/README.md`](../../04_final/diagrams/README.md). The user stories are also in the [app README](../README.md#user-stories).
+The visual language and the checks against the code are in [`04_final/diagrams/README.md`](../../04_final/diagrams/README.md); the user stories are in the [final README](../../04_final/README.md#user-stories). The user stories are also in the [app README](../README.md#user-stories).
