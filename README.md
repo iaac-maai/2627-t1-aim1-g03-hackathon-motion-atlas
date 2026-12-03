@@ -70,7 +70,7 @@ flowchart LR
 ```
 
 - **Layers and size:** encoder `Linear(1632, 128) → ReLU → Linear(128, 16)`; decoder `Linear(16, 128) → ReLU → Linear(128, 1632)`, reshaped back to 48 × 34. There is no activation on the 16-number code. That makes **423,792 trainable parameters** (209,024 + 2,064 + 2,176 + 210,528).
-- **Checked against:** the PyTorch definition (`Dense` in [`01_autoencoder/keypoint_anomaly.ipynb`](01_autoencoder/keypoint_anomaly.ipynb)) and the deployed ONNX graph [`01_autoencoder/models/keypoint/model.onnx`](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae/tree/main/keypoint). The graph takes `keypoint_window (batch, 48, 34)` and outputs `embedding (batch, 16)` and `reconstruction (batch, 48, 34)`.
+- **Checked against:** the PyTorch definition (`Dense` in [`01_autoencoder/keypoint_anomaly.ipynb`](01_autoencoder/keypoint_anomaly.ipynb)) and the deployed ONNX graph [`01_autoencoder/models/keypoint/model.onnx`](https://huggingface.co/iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder/tree/main/keypoint). The graph takes `keypoint_window (batch, 48, 34)` and outputs `embedding (batch, 16)` and `reconstruction (batch, 48, 34)`.
 - **Training:** Adam (learning rate 0.001), batch 64, at most 40 epochs, early stopping after 6 epochs without validation improvement, seed 42. The weights from the epoch with the lowest validation error are kept.
 - **Score:** the mean squared error over all 1,632 values of the window, in standardized units. It is **not an accuracy**: lower means the movement is closer to the reference tasks.
 
@@ -100,7 +100,7 @@ A reconstructs reference movement best, which is why it was chosen. But it does 
 
 ![Left: histogram of reconstruction MSE for the 396 test windows on a log scale; reference-task windows (blue) mostly fall between 0.02 and 0.3, and comparison-task windows (orange) form a tall peak around 0.6–0.8, straddling the dashed threshold line at 0.6588. Right: confusion matrix at that threshold: reference windows 129 not flagged and 19 flagged; comparison windows 144 not flagged and 104 flagged; precision 0.846, recall 0.419.](docs/images/model/keypoint_test_errors.png)
 
-*Held-out test users 12–13: 396 windows. Source: the deployed model file ([`keypoint/model.onnx` on Hugging Face](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae/tree/main/keypoint), identical to the local `01_autoencoder/models/keypoint/model.onnx`) re-scored with its scaler by [`01_autoencoder/evaluate_deployed_keypoint.py`](01_autoencoder/evaluate_deployed_keypoint.py). Output: [`01_autoencoder/reports/keypoint/deployed_window_errors.csv`](01_autoencoder/reports/keypoint/deployed_window_errors.csv) and [`deployed_eval_summary.json`](01_autoencoder/reports/keypoint/deployed_eval_summary.json).*
+*Held-out test users 12–13: 396 windows. Source: the deployed model file ([`keypoint/model.onnx` on Hugging Face](https://huggingface.co/iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder/tree/main/keypoint), identical to the local `01_autoencoder/models/keypoint/model.onnx`) re-scored with its scaler by [`01_autoencoder/evaluate_deployed_keypoint.py`](01_autoencoder/evaluate_deployed_keypoint.py). Output: [`01_autoencoder/reports/keypoint/deployed_window_errors.csv`](01_autoencoder/reports/keypoint/deployed_window_errors.csv) and [`deployed_eval_summary.json`](01_autoencoder/reports/keypoint/deployed_eval_summary.json).*
 
 **What the threshold means:** 0.6588 is the error that 90% of reference-task validation windows stay under; 23 of the 225 exceed it. Above it, a window is flagged for human review.
 
@@ -121,7 +121,7 @@ The **Model** tab in the app shows interactive 3D views: input against reconstru
 | Path | Contents |
 |---|---|
 | `01_autoencoder/` | Keypoint autoencoder notebook, video-to-keypoints converter, scoring utilities |
-| `01_autoencoder/models/`, `01_autoencoder/reports/` | Model configs, scalers, metrics and figures (IMU and keypoint). Model weights (`.onnx`, `.pt`) are not in Git; the deployed ones are on [Hugging Face](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae) |
+| `01_autoencoder/models/`, `01_autoencoder/reports/` | Model configs, scalers, metrics and figures (IMU and keypoint). Model weights (`.onnx`, `.pt`) are not in Git; the deployed ones are on [Hugging Face](https://huggingface.co/iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder) |
 | `01_autoencoder/imu_training/` | Day 1 IMU training scripts (dependencies in `01_autoencoder/requirements-train.txt`) |
 | `02_model_server/` | FastAPI + Gradio scoring service, Render blueprint, tests ([README](02_model_server/README.md)) |
 | `03_app/` | Motion Atlas web app: React (Vite), Cloudflare Worker, D1 migrations, tests ([README](03_app/README.md)) |

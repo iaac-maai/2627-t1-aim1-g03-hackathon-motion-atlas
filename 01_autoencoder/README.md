@@ -55,7 +55,7 @@ The posture reports are in [`reports/keypoint/`](reports/keypoint/). The deploye
 
 ## Model files
 
-The trained artifacts are published in the [Motion Atlas Hugging Face model repository](https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae). The app loads the keypoint artifacts from this repository at runtime through the model server. The ONNX model, saved scaler, and `config.json` must be kept together because the scoring path uses all three.
+The trained artifacts are published in the [Motion Atlas Hugging Face model repository](https://huggingface.co/iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder). The app loads the keypoint artifacts from this repository at runtime through the model server. The ONNX model, saved scaler, and `config.json` must be kept together because the scoring path uses all three.
 
 ## Limitations
 

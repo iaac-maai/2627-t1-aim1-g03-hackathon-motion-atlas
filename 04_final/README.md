@@ -19,7 +19,7 @@ Motion Atlas helps a site supervisor review video windows where movement differs
 ## Live system
 - App: https://motion-atlas.motion-atlas-team3.workers.dev/
 - Model server: https://construction-safety-model-api.onrender.com
-- Model artifacts: https://huggingface.co/iaac-maai/hackathon-team3-movement-strain-ae
+- Model artifacts: https://huggingface.co/iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder
 
 ## How a visitor gets in
 The app's only sign-in is **one shared team password**, checked by the Worker (`03_app/worker/gate.ts`). The Worker runs before every request, so a visitor without a session gets a small login page and none of the app. A correct password sets a 12-hour session cookie (`Secure`, `HttpOnly`, `SameSite=Lax`). After that, the app, analysis, History and Analytics work; without the cookie, private API routes answer 401 "Please log in to use Motion Atlas." There are no individual accounts, no sign-up and no email codes. Details: [app README, Login](../03_app/README.md#login-one-shared-team-password).
