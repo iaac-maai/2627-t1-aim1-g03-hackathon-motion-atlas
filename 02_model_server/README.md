@@ -15,6 +15,15 @@ Open the interface at `http://127.0.0.1:8000/`. FastAPI docs are at `http://127.
 
 For local development, the loader uses `01_autoencoder/models/anomaly/` for IMU and `01_autoencoder/models/keypoint/` for keypoints when each directory contains `model.onnx`, `scaler.npz`, and `config.json`. Model files are not committed. Alternatively, set `HF_IMU_REPO` and `HF_KEYPOINT_REPO` to Hugging Face model repository IDs and `HF_TOKEN` if either repository is private.
 
+The published Motion Atlas models can be loaded by setting the following environment variables in PowerShell:
+
+```powershell
+$env:HF_IMU_REPO = "iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder"
+$env:HF_KEYPOINT_REPO = "iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder"
+```
+
+The loader automatically resolves the `imu/` and `keypoint/` model subfolders.
+
 ## Interface and inputs
 
 The homepage has two modes:
@@ -40,6 +49,15 @@ Each returned window has `start_sample`, `start_seconds` and `end_seconds` for i
 ## Render
 
 The Blueprint in `render.yaml` keeps `rootDir: 02_model_server`, installs `requirements.txt`, starts `uvicorn app:app --host 0.0.0.0 --port $PORT`, and checks `/health`. Set `HF_IMU_REPO` and `HF_KEYPOINT_REPO` to repositories containing each model's `model.onnx`, `scaler.npz`, and `config.json`; set `HF_TOKEN` when private repositories require it. If a repo stores files in a subfolder (for example `keypoint/model.onnx`), the loader uses a folder named after the model kind (`imu/` or `keypoint/`) automatically, or the folder named in `HF_IMU_SUBFOLDER` / `HF_KEYPOINT_SUBFOLDER`. Each `config.json` must contain the validation-derived threshold as a top-level `threshold_mse` (or `anomaly_threshold`) number; loading fails with an explicit error otherwise.
+
+### Motion Atlas deployment configuration
+
+| Environment variable | Value |
+|---|---|
+| `HF_IMU_REPO` | `iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder` |
+| `HF_KEYPOINT_REPO` | `iaac-maai/2627-t1-aim1-g03-motion-atlas-movement-autoencoder` |
+
+Both variables point to the same Hugging Face repository, which contains separate `imu/` and `keypoint/` model folders. Configure these values in the Render dashboard.
 
 `/health` loads each model and returns `{"status": "ok" | "degraded", "models": {"imu": {"loaded", "threshold", "error"}, "keypoint": {...}}}`, so a missing threshold or unreadable model shows up there as `loaded: false` with the error message.
 

@@ -20,7 +20,7 @@ Experimental convolutional autoencoder for anomaly detection
 in construction-worker motion data.
 
 Developed as part of the IAAC AI Methods Hackathon,
-Group 3.
+Group 03.
 
 This model is a research prototype, not a certified
 workplace safety system.
